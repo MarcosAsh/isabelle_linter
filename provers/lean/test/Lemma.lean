@@ -14,5 +14,12 @@ lemma as_lemma (n : Nat) : n + 0 = n := by
   have unused : n = n := rfl
   simp
 
+/-- A lemma list without brackets, like Mathlib's `nontriviality α using a, b`. -/
+syntax "simp_using " Parser.Tactic.simpArg,+ : tactic
+macro_rules | `(tactic| simp_using $args,*) => `(tactic| simp only [$args,*])
+
+theorem bracketless (n : Nat) : n + 0 + 0 = n := by
+  simp_using Nat.add_zero, Nat.zero_add
+
 theorem empties (n : Nat) : n + 0 = n := by
   simp [Nat.mul_comm, Nat.mul_assoc]

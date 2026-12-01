@@ -119,3 +119,18 @@ fn lean_probes_find_contradictory_hypotheses_and_constant_predicates() {
         ]
     );
 }
+
+#[test]
+fn lean_leaves_a_list_without_brackets_alone() {
+    let Some(mut prover) = server() else {
+        eprintln!("skipped: no lake");
+        return;
+    };
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../provers/lean/test/Lemma.lean");
+    let loaded = prover.load(&file.display().to_string()).unwrap();
+    let decl = loaded.decls.iter().find(|decl| decl.name == "bracketless");
+    let decl = decl.expect("the theorem is a declaration");
+    assert!(decl.ok);
+    // the `[` of the macro above is not its bracket
+    assert!(decl.pieces.is_empty(), "{:?}", decl.pieces);
+}
